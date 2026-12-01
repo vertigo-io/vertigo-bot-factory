@@ -20,7 +20,6 @@ import io.vertigo.datamodel.criteria.Criterions;
 import io.vertigo.datamodel.data.model.DtList;
 import io.vertigo.datamodel.data.model.DtListState;
 import io.vertigo.datamodel.data.util.VCollectors;
-import org.glassfish.jersey.message.internal.LocaleProvider;
 
 import javax.inject.Inject;
 
@@ -45,11 +44,11 @@ public class ContextEnvironmentServices implements Component {
     private LocaleManager localeManager;
 
     @Secured("BotUser")
-    public ContextEnvironment save(@SecuredOperation("botContributor") final Chatbot bot, final ContextEnvironment contextEnvironment, boolean creation) {
-        ContextEnvironment savedContextEnvironment = contextEnvironmentDAO.save(contextEnvironment);
+    public ContextEnvironment save(@SecuredOperation("botContributor") final Chatbot bot, final ContextEnvironment contextEnvironment, final boolean creation) {
+        final ContextEnvironment savedContextEnvironment = contextEnvironmentDAO.save(contextEnvironment);
         if (creation) {
             contextValueServices.getAllContextValueByBotId(bot.getBotId()).stream().map(contextValue -> {
-                ContextEnvironmentValue contextEnvironmentValue = new ContextEnvironmentValue();
+                final ContextEnvironmentValue contextEnvironmentValue = new ContextEnvironmentValue();
                 contextEnvironmentValue.setCenvId(savedContextEnvironment.getCenvId());
                 contextEnvironmentValue.setCvaId(contextValue.getCvaId());
                 return contextEnvironmentValue;
@@ -58,13 +57,13 @@ public class ContextEnvironmentServices implements Component {
         return savedContextEnvironment;
     }
 
-    public ContextEnvironment findById(Long cenvId) {
+    public ContextEnvironment findById(final Long cenvId) {
         return contextEnvironmentDAO.get(cenvId);
     }
 
-    public void addContextToAllContextEnvironmentForBot(final Long botId, Long cvaId) {
+    public void addContextToAllContextEnvironmentForBot(final Long botId, final Long cvaId) {
         getAllContextEnvironmentsByBot(botId).forEach(contextEnvironment -> {
-            ContextEnvironmentValue contextEnvironmentValue = new ContextEnvironmentValue();
+            final ContextEnvironmentValue contextEnvironmentValue = new ContextEnvironmentValue();
             contextEnvironmentValue.setCenvId(contextEnvironment.getCenvId());
             contextEnvironmentValue.setCvaId(cvaId);
             contextEnvironmentValueServices.save(contextEnvironmentValue);
@@ -78,22 +77,22 @@ public class ContextEnvironmentServices implements Component {
     }
 
     public DtList<ContextEnvironmentIhm> getContextEnvironmentIhmByBot(final Long botId) {
-        DtList<ContextEnvironmentIhm> contextEnvironments = new DtList<>(ContextEnvironmentIhm.class);
+        final DtList<ContextEnvironmentIhm> contextEnvironments = new DtList<>(ContextEnvironmentIhm.class);
         getAllContextEnvironmentsByBot(botId)
                 .forEach(contextEnvironment -> {
-                    ContextEnvironmentIhm contextEnvironmentIhm = new ContextEnvironmentIhm();
+                    final ContextEnvironmentIhm contextEnvironmentIhm = new ContextEnvironmentIhm();
                     contextEnvironmentIhm.setCenvId(contextEnvironment.getCenvId());
                     contextEnvironmentIhm.setLabel(contextEnvironment.getLabel());
                     contextEnvironmentIhm.setContextEnvironmentValues(contextEnvironmentValueServices.findAllContextEnvironmentValuesByEnv(contextEnvironment.getCenvId()).stream()
                             .map(contextEnvironmentValue -> {
                                 contextEnvironmentValue.contextValue().load();
                                 contextEnvironmentValue.contextPossibleValue().load();
-                                ContextEnvironmentValueIhm contextEnvironmentValueIhm = new ContextEnvironmentValueIhm();
+                                final ContextEnvironmentValueIhm contextEnvironmentValueIhm = new ContextEnvironmentValueIhm();
                                 contextEnvironmentValueIhm.setCenvalId(contextEnvironmentValue.getCenvalId());
                                 if (contextEnvironmentValue.contextPossibleValue().isLoaded()) {
                                     contextEnvironmentValue.contextPossibleValue().get().typeOperator().load();
-                                    TypeOperator typeOperator = contextEnvironmentValue.contextPossibleValue().get().typeOperator().get();
-                                    String value = contextEnvironmentValue.contextPossibleValue().get().getValue();
+                                    final TypeOperator typeOperator = contextEnvironmentValue.contextPossibleValue().get().typeOperator().get();
+                                    final String value = contextEnvironmentValue.contextPossibleValue().get().getValue();
                                     contextEnvironmentValueIhm.setDisplayValue(String.format("%s : %s", localeManager.getCurrentLocale().equals(Locale.FRANCE)
                                             ? typeOperator.getLabelFr() : typeOperator.getLabel(), value));
                                     contextEnvironmentValueIhm.setValue(value);
