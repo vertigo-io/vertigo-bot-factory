@@ -41,19 +41,19 @@
 		<sonar.exclusions>**/javagen/**</sonar.exclusions>
 		<!-- Align with vertigo-core 4.4.1 -->
 		<log4j.version>2.26.1</log4j.version>
-		<apache.common.version>3.18.0</apache.common.version>
+		<apache.common.version>3.22.0</apache.common.version>
 		<!-- Vertigo 4.4.1 BOM; 5.x requires JDK 21 -->
-		<liquibase.version>4.33.0</liquibase.version>
+		<liquibase.version>5.0.4</liquibase.version>
 		<clamav-client.version>2.1.2</clamav-client.version>
 		<!-- Last H2 that supports JDK 17 (2.3+ needs JDK 21) -->
-		<h2.version>2.2.224</h2.version>
-		<postgresql.version>42.7.12</postgresql.version>
+		<h2.version>2.5.252</h2.version>
+		<postgresql.version>42.7.14</postgresql.version>
 		<jsoup.version>1.23.2</jsoup.version>
 		<jackson-databind.version>2.22.3</jackson-databind.version>
-		<commons-io.version>2.20.0</commons-io.version>
-		<owasp-html-sanitizer.version>20260921.1</owasp-html-sanitizer.version>
+		<commons-io.version>2.22.0</commons-io.version>
+		<owasp-html-sanitizer.version>20261110.1</owasp-html-sanitizer.version>
 		<openCSV.version>5.12.0</openCSV.version>
-		<jersey.version>3.1.12</jersey.version>
+		<jersey.version>4.0.3</jersey.version>
 	</properties>
 	<modules>
 		<module>vertigo-bot-designer</module>
@@ -68,6 +68,18 @@
 				<groupId>org.jetbrains.kotlin</groupId>
 				<artifactId>kotlin-stdlib</artifactId>
 				<version>2.1.20</version>
+			</dependency>
+			<!--
+			  Workaround NPE OIDC callback (Vertigo 4.5.0 + oauth2-oidc-sdk 11.39).
+			  Vertigo passe une URI relative (/OIDC/callback?...) à AuthenticationResponseParser.parse ;
+			  depuis 11.39, URIUtils.getBaseURI() renvoie null sans scheme → NPE dans AuthorizationResponse.
+			  11.37.2 reconstruit encore une base URI à partir du path relatif.
+			  Correctif propre côté Vertigo : passer une URI absolue (externalUrl + callback).
+			-->
+			<dependency>
+				<groupId>com.nimbusds</groupId>
+				<artifactId>oauth2-oidc-sdk</artifactId>
+				<version>11.38.2</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
