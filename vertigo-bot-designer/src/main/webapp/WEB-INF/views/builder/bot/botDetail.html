@@ -298,7 +298,7 @@
 			<vu:text-area object="bot" field="description"/>
 
 			<vu:label-edit object="bot" field="filIdAvatar" th:if="${viewMode=='edit'}">
-				<vu:fileupload th:url="'@{/commons/upload}'" key="botTmpPictureUri" multiple="false" th:with="object=null, field=null"/>
+				<vu:fileupload url="@{/commons/upload}" key="botTmpPictureUri" multiple="false" th:with="object=null, field=null"/>
 			</vu:label-edit>
 
 		</vu:block>

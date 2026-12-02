@@ -234,7 +234,7 @@
                     </q-card-section>
 
                     <vu:include-data-primitive key="locale" />
-                    <vu:fileupload th:url="'@{/commons/upload}'" key="importGlobalVariablesFileUri" multiple="false"/>
+                    <vu:fileupload url="@{/commons/upload}" key="importGlobalVariablesFileUri" multiple="false"/>
 
                     <q-card-actions align="around">
                         <input type="hidden" name="CTX" :value="vueData['CTX']">

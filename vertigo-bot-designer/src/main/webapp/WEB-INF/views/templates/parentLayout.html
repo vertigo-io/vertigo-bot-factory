@@ -56,12 +56,12 @@
 						<vu:include-data-primitive key="personName" />
 						<q-btn-dropdown color="primary" icon="mdi-account" th:label="${model.personName}">
 							<q-list>
-								<q-item clickable v-close-popup >
+								<q-item v-close-popup>
 									<q-btn  type="a" color="grey" icon="mdi-reload" round th:aria-label="#{action.reload}" th:href="@{/login/_reloadAuthorizations}" >
 										<q-tooltip content-class="q-tooltip-text" th:text="#{parent.auth}"></q-tooltip>
 									</q-btn>
 								</q-item>
-								<q-item clickable v-close-popup>
+								<q-item v-close-popup>
 									<q-btn type="a" color="grey" icon="mdi-lan-disconnect" round th:aria-label="#{action.disconnect}" th:href="@{/OIDC/logout}" >
 										<q-tooltip content-class="q-tooltip-text" th:text="#{action.logout}"></q-tooltip>
 									</q-btn>

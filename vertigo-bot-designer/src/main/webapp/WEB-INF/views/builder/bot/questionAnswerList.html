@@ -137,7 +137,7 @@
                 </q-card-section>
 
                 <vu:include-data-primitive key="locale" />
-                <vu:fileupload th:url="'@{/commons/upload}'" key="importQuestionAnswerFileUri" multiple="false" style="width:100%"/>
+                <vu:fileupload url="@{/commons/upload}" key="importQuestionAnswerFileUri" multiple="false" style="width:100%"/>
 
                 <q-card-actions align="around">
                     <input type="hidden" name="CTX" :value="vueData['CTX']">

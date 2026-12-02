@@ -143,7 +143,7 @@
                 <a v-else th::href="|'@{/commons/getAttachment}?attFiId=' + vueData.attachment.attFiId|" target="_blank"><q-icon name="attachment" size="2.5rem"></q-icon></a>
             </div>
         </vu:grid>
-        <vu:fileupload th:url="'@{/commons/upload}'" key="importAttachmentFileUri" th:if="${!model.modeReadOnly}" multiple="false" accept="'.png,.jpg,.jpeg,.pdf,.pptx,.csv,.docx,.xlsx'"
+        <vu:fileupload url="@{/commons/upload}" key="importAttachmentFileUri" th:if="${!model.modeReadOnly}" multiple="false" accept="'.png,.jpg,.jpeg,.pdf,.pptx,.csv,.docx,.xlsx'"
                        @rejected="function (event) { onRejected(event) }" @start="onStart()"
                        :max-file-size="vueData.maxUploadedFileSize"/>
         <div v-if="dataX.attachmentError.show" style="background-color: #db2828; margin: 10px; color: white; padding: 10px">{{dataX.attachmentError.message}}</div>
