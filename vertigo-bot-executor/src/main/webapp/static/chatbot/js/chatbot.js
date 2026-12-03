@@ -70,6 +70,7 @@ const chatbotComponent = {
             context: {},
             contextMap: {},
             platformName: _platformName,
+            botStatusMessage: '',
 
             customConfig: {
                 reinitializationButton: false,
@@ -275,7 +276,7 @@ const chatbotComponent = {
         async initPlatform(){
             // waiting for the custom config to set the display params
             await this.initPlatformConfig()
-            if(this.customConfig.chatbotDisplay) {startConversation()}
+            if(this.customConfig.chatbotDisplay) {startConversation(true)}
             if(this.customConfig.qandaDisplay) {initQAndA()}
             if(this.customConfig.documentaryResourceDisplay) {initDocumentaryResources()}
             this.initLayout()
@@ -328,7 +329,7 @@ const chatbotComponent = {
                 if (fromUserAction) {
                     this.announceConversationReset()
                 }
-                refreshBot()
+                refreshBot(false, fromUserAction)
             } else if (this.footerMenu === 'qAndA') {
                 initQAndA();
             }
@@ -425,12 +426,18 @@ const chatbotComponent = {
         },
 
         onMessageEnter() {
+            if (this.botConfig.processing) {
+                return;
+            }
             if (this.inputConfig.responseText.trim() !== '') {
                 this.postAnswerText(false);
             }
         },
 
         onMessageSend() {
+            if (this.botConfig.processing) {
+                return;
+            }
             if (this.inputConfig.choiceDisplay === 'select') {
                 this.submitFilteredChoice();
                 return;
@@ -539,14 +546,21 @@ const chatbotComponent = {
         },
 
         submitFilteredChoice() {
+            if (this.botConfig.processing) {
+                return;
+            }
             if (this.resolvedChoice) {
                 this.postAnswerBtn(this.resolvedChoice);
             }
         },
 
         askBot(value, label, isButton, fileContent, fileName, rating) {
+            // Move focus before reinitInput() removes the focused button, otherwise it falls back to body.
+            enableInputWhileProcessing();
+            focusInputIfActive(true);
             chatbot.botConfig.prevInputConfig = JSON.parse(JSON.stringify(chatbot.inputConfig));
             reinitInput();
+            focusInputIfActive();
             chatbot.botConfig.lastPayload = value;
             chatbot.botConfig.processing = true;
 
@@ -570,7 +584,7 @@ const chatbotComponent = {
             }
             return axios.post(chatbot.botConfig.botUrl + '/talk/' + chatbot.botConfig.convId, botInput)
                 .then(httpResponse => {
-                    _handleResponse(httpResponse, false);
+                    _handleResponse(httpResponse, false, true);
                 }).catch(
                     () => {
                         // error
@@ -578,6 +592,12 @@ const chatbotComponent = {
 
                         chatbot.botConfig.processing = false;
                         _scrollToBottom();
+                        announceBotMessage('Une erreur est survenue lors de l\'envoi du message');
+                        this.$nextTick(() => {
+                            if (this.$refs.retryButton) {
+                                this.$refs.retryButton.$el.focus();
+                            }
+                        });
                     });
 
         },
@@ -616,6 +636,9 @@ const chatbotComponent = {
         },
 
         postAnswerBtn(btn) {
+            if (chatbot.botConfig.processing) {
+                return;
+            }
             chatbot.botConfig.messages.push({
                 text: [DOMPurify.sanitize(btn.label)],
                 sent: true,
