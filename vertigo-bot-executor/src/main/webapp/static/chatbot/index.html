@@ -87,9 +87,7 @@
               >
                 <q-scroll-area class="col row no-wrap q-px-sm"
                                ref="scroller">
-                  <div class="q-pr-md q-pt-md"
-                       aria-live="polite"
-                       aria-atomic="true">
+                  <div class="q-pr-md q-pt-md">
                     <div v-for="(msg, index) in botConfig.messages">
                       <div v-if="msg.text"
                            class="q-message animate-fade"
@@ -152,6 +150,7 @@
                           Une erreur est survenue lors de l'envoi du message
                         </p>
                         <q-btn
+                                ref="retryButton"
                                 class="full-width"
                                 @click="askBot(botConfig.lastPayload)"
                                 label="Essayez de nouveau"
@@ -259,6 +258,7 @@
                   </ul>
                   <div v-if="filteredChoices.length === 0" class="choice-list-empty" aria-hidden="true">Aucune valeur</div>
                 </div>
+                <div class="sr-only" role="status" aria-live="polite">{{ botStatusMessage }}</div>
                 <div class="row non-selectable custom-input-chatbot">
                   <div class="col-grow">
                     <div v-if="inputConfig.modeTextarea">
@@ -268,7 +268,7 @@
                               class="chatbot-text-input chatbot-textarea"
                               v-model="inputConfig.responseText"
                               placeholder="Écrire un message..."
-                              :disabled="botConfig.processing || botConfig.error || (!botConfig.acceptNlu && !botConfig.isEnded) || customConfig.disableNlu"></textarea>
+                              :disabled="botConfig.error || (!botConfig.acceptNlu && !botConfig.isEnded) || customConfig.disableNlu"></textarea>
                     </div>
                     <div v-else-if="inputConfig.choiceDisplay === 'select'">
                       <label class="choice-filter-label" for="chatbot-choice-input">Filtrer les valeurs</label>
@@ -286,7 +286,7 @@
                              @input="onChoiceFilterInput"
                              v-model="inputConfig.responseText"
                              placeholder="Filtrer les valeurs..."
-                             :disabled="botConfig.processing || botConfig.error">
+                             :disabled="botConfig.error">
                     </div>
                     <div v-else>
                       <label class="sr-only" for="chatbot-message-input">Écrire un message</label>
@@ -297,7 +297,7 @@
                              @keydown.enter.prevent="onMessageEnter()"
                              v-model="inputConfig.responseText"
                              placeholder="Écrire un message..."
-                             :disabled="botConfig.processing || botConfig.error || ((!botConfig.acceptNlu && !botConfig.isEnded) || customConfig.disableNlu)">
+                             :disabled="botConfig.error || ((!botConfig.acceptNlu && !botConfig.isEnded) || customConfig.disableNlu)">
                     </div>
                   </div>
                   <q-spinner v-if="botConfig.processing" class="chatbot-input-spinner"></q-spinner>
